@@ -214,3 +214,118 @@ Record important decisions here with a short reason and date. Do not silently ch
 ---
 
 **Next action:** complete Phase 0 by inspecting the current source code and testing the existing user flows. Do not start backend implementation until we understand the data and behaviour the frontend already expects.
+
+## Coding Standards and Naming Conventions
+
+We will follow consistent naming conventions throughout the backend. These conventions will be used across JavaScript, Express routes, Prisma models, database fields, and API responses.
+
+### 1. Naming Convention Rules
+
+| Element | Convention | Example |
+|---|---|---|
+| Variables | camelCase | `propertyId` |
+| Functions | camelCase | `createProperty()` |
+| Constants | UPPER_SNAKE_CASE | `JWT_SECRET` |
+| File names | lowercase with dots where appropriate | `property.routes.js` |
+| Folder names | lowercase | `controllers` |
+| Prisma models | PascalCase | `Property` |
+| Prisma fields | camelCase | `ownerId` |
+| API URL paths | kebab-case for multiword segments | `/property-requests` |
+| API resource names | lowercase, plural nouns | `/properties` |
+| URL parameters | camelCase | `:propertyId` |
+| Query parameters | camelCase | `?minPrice=500000` |
+| JSON request/response fields | camelCase | `propertyType` |
+
+### 2. API URL Naming Convention
+
+API endpoints will use RESTful resource-based naming.
+
+- Use lowercase letters for URL paths.
+- Use plural nouns for collection resources.
+- Use kebab-case (`-`) when a URL segment contains multiple words.
+- Use HTTP methods to indicate the operation instead of adding action words unnecessarily.
+- Use camelCase for route parameter names and query parameters.
+
+Examples:
+
+```http
+GET    /api/properties
+GET    /api/properties/:propertyId
+POST   /api/properties
+PATCH  /api/properties/:propertyId
+DELETE /api/properties/:propertyId
+
+GET    /api/admin/property-requests
+PATCH  /api/admin/property-requests/:requestId
+```
+
+### 3. JavaScript Naming Convention
+
+Variables and functions will use camelCase.
+
+```javascript
+const propertyId = req.params.propertyId;
+
+function createProperty() {
+    // Implementation
+}
+```
+
+Constants whose values are intended to remain fixed will use UPPER_SNAKE_CASE.
+
+```javascript
+const JWT_SECRET = process.env.JWT_SECRET;
+```
+
+### 4. Prisma and Database Naming Convention
+
+- Prisma model names will use PascalCase.
+- Prisma field names will use camelCase.
+- Relationships will use clear and meaningful names.
+- Foreign key fields will follow the `relatedEntityId` pattern.
+
+Example:
+
+```prisma
+model Property {
+    id          Int    @id @default(autoincrement())
+    title       String
+    ownerId     Int
+    propertyType String
+}
+```
+
+### 5. File and Folder Naming Convention
+
+Files will use lowercase names. Where appropriate, a dot will separate the resource name from its purpose.
+
+Examples:
+
+```text
+property.routes.js
+property.controller.js
+property.service.js
+auth.middleware.js
+```
+
+Folder names will use lowercase:
+
+```text
+config/
+controllers/
+middleware/
+routes/
+services/
+```
+
+### 6. Consistency Rule
+
+These conventions will be followed throughout the project. We will not mix different naming styles without a specific technical reason.
+
+**Final decision:**
+- JavaScript: camelCase
+- Constants: UPPER_SNAKE_CASE
+- API URL paths: lowercase with kebab-case for multiword segments
+- Prisma models: PascalCase
+- Prisma fields and JSON fields: camelCase
+- Files and folders: lowercase
