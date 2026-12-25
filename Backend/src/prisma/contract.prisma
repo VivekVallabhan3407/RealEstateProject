@@ -1,0 +1,254 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Amenity {
+  id Uuid @id @onCreate(uuid())
+  name        String(storage: varchar, length: 100) @unique
+  description String?
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+  propertyAmenities PropertyAmenity[]
+}
+
+enum EnquiryStatus {
+  PENDING
+  CONTACTED
+  CLOSED
+}
+
+model Enquiry {
+  id Uuid @id @onCreate(uuid())
+  userId            Uuid
+  propertyId        Uuid
+  message           String
+  status            EnquiryStatus  @default(PENDING)
+  statusUpdatedById Uuid?
+  statusUpdatedAt   DateTime?
+  createdAt         DateTime       @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  user              User           @relation("EnquiryInterestedUser", fields: [userId], references: [id])
+  property          Property       @relation(fields: [propertyId], references: [id])
+  statusUpdatedBy   User?          @relation("EnquiryStatusUpdater", fields: [statusUpdatedById], references: [id])
+  activities EnquiryActivity[]
+
+  @@index([userId, createdAt])
+  @@index([propertyId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum EnquiryActivityType {
+  ENQUIRY_SUBMITTED
+  OWNER_VIEWED
+  CONTACT_REPORTED
+  STATUS_CHANGED
+}
+
+model EnquiryActivity {
+  id Uuid @id @onCreate(uuid())
+  enquiryId    Uuid
+  userId       Uuid?
+  activityType EnquiryActivityType
+  description  String?
+  createdAt    DateTime            @default(now()) @onCreate(now())
+
+  enquiry      Enquiry             @relation(fields: [enquiryId], references: [id])
+  user         User?               @relation(fields: [userId], references: [id])
+
+  @@index([enquiryId, createdAt])
+}
+
+enum PropertyPurpose {
+  SALE
+  RENT
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  HOUSE
+  CONDO
+}
+
+enum RentFrequency {
+  MONTHLY
+  WEEKLY
+  DAILY
+}
+
+enum PropertyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  RENTED
+  SOLD
+}
+
+enum OwnershipType {
+  FREEHOLD
+  LEASEHOLD
+  OTHER
+}
+
+enum AreaUnit {
+  SQ_FT
+  SQ_M
+}
+
+model Property {
+  id Uuid @id @onCreate(uuid())
+  userId              Uuid
+  title               String(storage: varchar, length: 150)             // Maximum 150 characters
+  description         String?
+  purpose             PropertyPurpose
+  propertyType        PropertyType
+  price               Decimal(precision: 14, scale: 2)             // Precision: 14,2
+  rentFrequency       RentFrequency?
+  city                String(storage: varchar, length: 100)              // Maximum 100 characters
+  locality            String(storage: varchar, length: 120)?             // Maximum 120 characters
+  addressLine         String?
+  state String(storage: varchar, length: 100)             // Maximum 100 characters
+  pincode             String(storage: varchar, length: 10)?             // Maximum 10 characters
+  bedrooms            Int(storage: int2)?
+  bathrooms           Int(storage: int2)?
+  balconies           Int(storage: int2)?
+  area                Decimal(precision: 12, scale: 2)?            // Precision: 12,2
+  areaUnit            AreaUnit?
+  securityDeposit    Decimal(precision: 14, scale: 2)?
+maintenanceCharges Decimal(precision: 14, scale: 2)?
+  availableFrom       Date?
+  ownershipType       OwnershipType?
+  propertyAge         Int(storage: int2)?
+  status              PropertyStatus      @default(PENDING)
+  availabilityStatus  AvailabilityStatus  @default(AVAILABLE)
+  reviewedAt          DateTime?
+  reviewedById        Uuid?
+  rejectionReason     String?
+  previousSubmissionId Uuid?
+  deletedAt           DateTime?
+  createdAt           DateTime            @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  owner               User                @relation("PropertyOwner", fields: [userId], references: [id])
+  reviewedBy          User?               @relation("PropertyReviewer", fields: [reviewedById], references: [id])
+  previousSubmission  Property?           @relation("PropertyResubmissions", fields: [previousSubmissionId], references: [id])
+  resubmissions       Property[]          @relation("PropertyResubmissions")
+
+  images              PropertyImage[]
+  propertyAmenities   PropertyAmenity[]
+  wishlists           Wishlist[]
+  enquiries           Enquiry[]
+
+  @@check(expression: sql`price > 0`, name: "Property_price_positive")
+@@check(expression: sql`area IS NULL OR area > 0`, name: "Property_area_positive")
+@@check(expression: sql`bedrooms >= 0`, name: "Property_bedrooms_nonnegative")
+@@check(expression: sql`bathrooms >= 0`, name: "Property_bathrooms_nonnegative")
+@@check(expression: sql`balconies >= 0`, name: "Property_balconies_nonnegative")
+@@check(expression: sql`"propertyAge" >= 0`, name: "Property_age_nonnegative")
+@@check(expression: sql`"securityDeposit" >= 0`, name: "Property_deposit_nonnegative")
+@@check(expression: sql`"maintenanceCharges" >= 0`, name: "Property_maintenance_nonnegative")
+@@check(expression: sql`("area" IS NULL AND "areaUnit" IS NULL) OR ("area" IS NOT NULL AND "areaUnit" IS NOT NULL)`, name: "Property_area_unit_pair")
+@@check(expression: sql`("purpose" = 'RENT' AND "rentFrequency" IS NOT NULL) OR ("purpose" = 'SALE' AND "rentFrequency" IS NULL)`, name: "Property_rent_frequency_rule")
+  @@index([userId])
+  @@index([status, createdAt])
+  @@index([purpose, propertyType, city, price])
+  @@index([availabilityStatus])
+  @@index([reviewedById])
+  @@index([previousSubmissionId])
+}
+
+model PropertyAmenity {
+  id Uuid @id @onCreate(uuid())
+  propertyId Uuid
+  amenityId  Uuid
+  createdAt  DateTime @default(now()) @onCreate(now())
+
+  property   Property @relation(fields: [propertyId], references: [id])
+  amenity    Amenity  @relation(fields: [amenityId], references: [id])
+
+  @@unique([propertyId, amenityId])
+  @@index([amenityId])
+}
+
+model PropertyImage {
+  id Uuid @id @onCreate(uuid())
+  propertyId   Uuid
+  url          String
+  displayOrder Int      @default(0)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  property     Property @relation(fields: [propertyId], references: [id])
+
+@@check(expression: sql`"displayOrder" >= 0`, name: "PropertyImage_display_order_nonnegative")
+
+@@index([propertyId], where: sql`"isPrimary" = true`, unique: true, name: "PropertyImage_one_primary_per_property")
+
+  @@index([propertyId])
+  @@unique([propertyId, url])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model User {
+  id Uuid @id @onCreate(uuid())
+  name         String
+  email        String    @unique
+  mobile       String?   @unique
+  passwordHash String
+  role         UserRole  @default(USER)
+
+  gender       Gender?
+  dateOfBirth  Date?
+  occupation   String?
+
+  addressLine  String?
+  city         String?
+  state        String?
+  pincode      String?
+  country      String?
+
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  properties          Property[]        @relation("PropertyOwner")
+  reviewedProperties  Property[]        @relation("PropertyReviewer")
+  enquiries           Enquiry[]         @relation("EnquiryInterestedUser")
+  updatedEnquiries    Enquiry[]         @relation("EnquiryStatusUpdater")
+  enquiryActivities   EnquiryActivity[]
+  wishlists           Wishlist[]
+}
+
+model Wishlist {
+  id Uuid @id @onCreate(uuid())
+  userId     Uuid
+  propertyId Uuid
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+
+  user       User     @relation(fields: [userId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  @@unique([userId, propertyId])
+  @@index([propertyId])
+}
+

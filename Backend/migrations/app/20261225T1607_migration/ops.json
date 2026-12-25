@@ -1,0 +1,568 @@
+[
+  {
+    "id": "checkConstraint.Property.Property_age_nonnegative_66c582ba",
+    "label": "Add check constraint \"Property_age_nonnegative_66c582ba\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_age_nonnegative_66c582ba",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_age_nonnegative_66c582ba\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_age_nonnegative_66c582ba",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_age_nonnegative_66c582ba\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_age_nonnegative_66c582ba\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_age_nonnegative_66c582ba\" CHECK (\"propertyAge\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_age_nonnegative_66c582ba\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_age_nonnegative_66c582ba",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_area_positive_17c8b08b",
+    "label": "Add check constraint \"Property_area_positive_17c8b08b\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_area_positive_17c8b08b",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_area_positive_17c8b08b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_area_positive_17c8b08b",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_area_positive_17c8b08b\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_area_positive_17c8b08b\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_area_positive_17c8b08b\" CHECK (area IS NULL OR area > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_area_positive_17c8b08b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_area_positive_17c8b08b",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_area_unit_pair_2ad66b62",
+    "label": "Add check constraint \"Property_area_unit_pair_2ad66b62\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_area_unit_pair_2ad66b62",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_area_unit_pair_2ad66b62\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_area_unit_pair_2ad66b62",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_area_unit_pair_2ad66b62\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_area_unit_pair_2ad66b62\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_area_unit_pair_2ad66b62\" CHECK ((\"area\" IS NULL AND \"areaUnit\" IS NULL) OR (\"area\" IS NOT NULL AND \"areaUnit\" IS NOT NULL))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_area_unit_pair_2ad66b62\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_area_unit_pair_2ad66b62",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_balconies_nonnegative_0424b12d",
+    "label": "Add check constraint \"Property_balconies_nonnegative_0424b12d\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_balconies_nonnegative_0424b12d",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_balconies_nonnegative_0424b12d\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_balconies_nonnegative_0424b12d",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_balconies_nonnegative_0424b12d\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_balconies_nonnegative_0424b12d\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_balconies_nonnegative_0424b12d\" CHECK (balconies >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_balconies_nonnegative_0424b12d\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_balconies_nonnegative_0424b12d",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_bathrooms_nonnegative_6c5af6d6",
+    "label": "Add check constraint \"Property_bathrooms_nonnegative_6c5af6d6\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_bathrooms_nonnegative_6c5af6d6",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_bathrooms_nonnegative_6c5af6d6\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_bathrooms_nonnegative_6c5af6d6",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_bathrooms_nonnegative_6c5af6d6\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_bathrooms_nonnegative_6c5af6d6\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_bathrooms_nonnegative_6c5af6d6\" CHECK (bathrooms >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_bathrooms_nonnegative_6c5af6d6\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_bathrooms_nonnegative_6c5af6d6",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_bedrooms_nonnegative_7c171927",
+    "label": "Add check constraint \"Property_bedrooms_nonnegative_7c171927\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_bedrooms_nonnegative_7c171927",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_bedrooms_nonnegative_7c171927\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_bedrooms_nonnegative_7c171927",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_bedrooms_nonnegative_7c171927\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_bedrooms_nonnegative_7c171927\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_bedrooms_nonnegative_7c171927\" CHECK (bedrooms >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_bedrooms_nonnegative_7c171927\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_bedrooms_nonnegative_7c171927",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_deposit_nonnegative_f232114e",
+    "label": "Add check constraint \"Property_deposit_nonnegative_f232114e\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_deposit_nonnegative_f232114e",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_deposit_nonnegative_f232114e\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_deposit_nonnegative_f232114e",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_deposit_nonnegative_f232114e\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_deposit_nonnegative_f232114e\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_deposit_nonnegative_f232114e\" CHECK (\"securityDeposit\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_deposit_nonnegative_f232114e\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_deposit_nonnegative_f232114e",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_maintenance_nonnegative_17cb6a8a",
+    "label": "Add check constraint \"Property_maintenance_nonnegative_17cb6a8a\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_maintenance_nonnegative_17cb6a8a",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_maintenance_nonnegative_17cb6a8a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_maintenance_nonnegative_17cb6a8a",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_maintenance_nonnegative_17cb6a8a\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_maintenance_nonnegative_17cb6a8a\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_maintenance_nonnegative_17cb6a8a\" CHECK (\"maintenanceCharges\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_maintenance_nonnegative_17cb6a8a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_maintenance_nonnegative_17cb6a8a",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_price_positive_82d504f3",
+    "label": "Add check constraint \"Property_price_positive_82d504f3\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_price_positive_82d504f3",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_price_positive_82d504f3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_price_positive_82d504f3",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_price_positive_82d504f3\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_price_positive_82d504f3\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_price_positive_82d504f3\" CHECK (price > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_price_positive_82d504f3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_price_positive_82d504f3",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Property.Property_rent_frequency_rule_b8bbe042",
+    "label": "Add check constraint \"Property_rent_frequency_rule_b8bbe042\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Property_rent_frequency_rule_b8bbe042",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Property_rent_frequency_rule_b8bbe042\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_rent_frequency_rule_b8bbe042",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Property_rent_frequency_rule_b8bbe042\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Property_rent_frequency_rule_b8bbe042\"",
+        "sql": "ALTER TABLE \"public\".\"Property\" ADD CONSTRAINT \"Property_rent_frequency_rule_b8bbe042\" CHECK ((\"purpose\" = 'RENT' AND \"rentFrequency\" IS NOT NULL) OR (\"purpose\" = 'SALE' AND \"rentFrequency\" IS NULL))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Property_rent_frequency_rule_b8bbe042\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Property_rent_frequency_rule_b8bbe042",
+          "public",
+          "\"public\".\"Property\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.PropertyImage.PropertyImage_display_order_nonnegative_6a406840",
+    "label": "Add check constraint \"PropertyImage_display_order_nonnegative_6a406840\" on \"PropertyImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "PropertyImage_display_order_nonnegative_6a406840",
+        "table": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PropertyImage_display_order_nonnegative_6a406840\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyImage_display_order_nonnegative_6a406840",
+          "public",
+          "\"public\".\"PropertyImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PropertyImage_display_order_nonnegative_6a406840\" on \"PropertyImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"PropertyImage_display_order_nonnegative_6a406840\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyImage\" ADD CONSTRAINT \"PropertyImage_display_order_nonnegative_6a406840\" CHECK (\"displayOrder\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"PropertyImage_display_order_nonnegative_6a406840\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "PropertyImage_display_order_nonnegative_6a406840",
+          "public",
+          "\"public\".\"PropertyImage\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PropertyImage.PropertyImage_one_primary_per_property_5b39e9e6",
+    "label": "Create index \"PropertyImage_one_primary_per_property_5b39e9e6\" on \"PropertyImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PropertyImage_one_primary_per_property_5b39e9e6",
+        "table": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PropertyImage_one_primary_per_property_5b39e9e6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage_one_primary_per_property_5b39e9e6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PropertyImage_one_primary_per_property_5b39e9e6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PropertyImage_one_primary_per_property_5b39e9e6\"",
+        "sql": "CREATE UNIQUE INDEX \"PropertyImage_one_primary_per_property_5b39e9e6\" ON \"public\".\"PropertyImage\" (\"propertyId\") WHERE (\"isPrimary\" = true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PropertyImage_one_primary_per_property_5b39e9e6\" exists on \"PropertyImage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage_one_primary_per_property_5b39e9e6\"",
+          "i",
+          "I",
+          "\"public\".\"PropertyImage\"",
+          "btree",
+          "[\"propertyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  }
+]
