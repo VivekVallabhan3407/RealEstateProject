@@ -1,0 +1,2355 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Amenity",
+    "label": "Create table \"Amenity\"",
+    "summary": "Creates table \"Amenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Amenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Amenity\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Amenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Amenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Amenity\"",
+        "sql": "CREATE TABLE \"public\".\"Amenity\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" character varying(100) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Amenity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Amenity\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Amenity\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Enquiry",
+    "label": "Create table \"Enquiry\"",
+    "summary": "Creates table \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Enquiry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Enquiry\"",
+        "sql": "CREATE TABLE \"public\".\"Enquiry\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"message\" text NOT NULL,\n  \"propertyId\" uuid NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"statusUpdatedAt\" timestamptz(3),\n  \"statusUpdatedById\" uuid,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Enquiry_status_check_6c8a7f94\" CHECK (\"status\" IN ('PENDING', 'CONTACTED', 'CLOSED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Enquiry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Enquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.EnquiryActivity",
+    "label": "Create table \"EnquiryActivity\"",
+    "summary": "Creates table \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EnquiryActivity\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EnquiryActivity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"EnquiryActivity\"",
+        "sql": "CREATE TABLE \"public\".\"EnquiryActivity\" (\n  \"activityType\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"enquiryId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"userId\" uuid,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"EnquiryActivity_activityType_check_885d3043\" CHECK (\"activityType\" IN ('ENQUIRY_SUBMITTED', 'OWNER_VIEWED', 'CONTACT_REPORTED', 'STATUS_CHANGED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EnquiryActivity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EnquiryActivity\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Property",
+    "label": "Create table \"Property\"",
+    "summary": "Creates table \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Property\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Property\"",
+        "sql": "CREATE TABLE \"public\".\"Property\" (\n  \"addressLine\" text,\n  \"area\" numeric(12,2),\n  \"areaUnit\" text,\n  \"availabilityStatus\" text DEFAULT 'AVAILABLE' NOT NULL,\n  \"availableFrom\" date,\n  \"balconies\" int2,\n  \"bathrooms\" int2,\n  \"bedrooms\" int2,\n  \"city\" character varying(100) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz(3),\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"locality\" character varying(120),\n  \"maintenanceCharges\" numeric(14,2),\n  \"ownershipType\" text,\n  \"pincode\" character varying(10),\n  \"previousSubmissionId\" uuid,\n  \"price\" numeric(14,2) NOT NULL,\n  \"propertyAge\" int2,\n  \"propertyType\" text NOT NULL,\n  \"purpose\" text NOT NULL,\n  \"rejectionReason\" text,\n  \"rentFrequency\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedById\" uuid,\n  \"securityDeposit\" numeric(14,2),\n  \"state\" character varying(100) NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"title\" character varying(150) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Property_areaUnit_check_7d851441\" CHECK (\"areaUnit\" IN ('SQ_FT', 'SQ_M')),\n  CONSTRAINT \"Property_availabilityStatus_check_c99da424\" CHECK (\"availabilityStatus\" IN ('AVAILABLE', 'RENTED', 'SOLD')),\n  CONSTRAINT \"Property_ownershipType_check_0c2c7b44\" CHECK (\"ownershipType\" IN ('FREEHOLD', 'LEASEHOLD', 'OTHER')),\n  CONSTRAINT \"Property_propertyType_check_3e1a6206\" CHECK (\"propertyType\" IN ('APARTMENT', 'VILLA', 'HOUSE', 'CONDO')),\n  CONSTRAINT \"Property_purpose_check_355a8be7\" CHECK (\"purpose\" IN ('SALE', 'RENT')),\n  CONSTRAINT \"Property_rentFrequency_check_8aca2064\" CHECK (\"rentFrequency\" IN ('MONTHLY', 'WEEKLY', 'DAILY')),\n  CONSTRAINT \"Property_status_check_56005a61\" CHECK (\"status\" IN ('PENDING', 'APPROVED', 'REJECTED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Property\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Property\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Property\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PropertyAmenity",
+    "label": "Create table \"PropertyAmenity\"",
+    "summary": "Creates table \"PropertyAmenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PropertyAmenity\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PropertyAmenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PropertyAmenity\"",
+        "sql": "CREATE TABLE \"public\".\"PropertyAmenity\" (\n  \"amenityId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"propertyId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PropertyAmenity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PropertyAmenity\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PropertyImage",
+    "label": "Create table \"PropertyImage\"",
+    "summary": "Creates table \"PropertyImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PropertyImage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PropertyImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PropertyImage\"",
+        "sql": "CREATE TABLE \"public\".\"PropertyImage\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"displayOrder\" int4 DEFAULT 0 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"isPrimary\" bool DEFAULT false NOT NULL,\n  \"propertyId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PropertyImage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PropertyImage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table \"User\"",
+    "summary": "Creates table \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"public\".\"User\" (\n  \"addressLine\" text,\n  \"city\" text,\n  \"country\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dateOfBirth\" date,\n  \"deletedAt\" timestamptz(3),\n  \"email\" text NOT NULL,\n  \"gender\" text,\n  \"id\" uuid NOT NULL,\n  \"mobile\" text,\n  \"name\" text NOT NULL,\n  \"occupation\" text,\n  \"passwordHash\" text NOT NULL,\n  \"pincode\" text,\n  \"role\" text DEFAULT 'USER' NOT NULL,\n  \"state\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"User_gender_check_30490488\" CHECK (\"gender\" IN ('MALE', 'FEMALE', 'OTHER')),\n  CONSTRAINT \"User_role_check_1954e8c0\" CHECK (\"role\" IN ('USER', 'ADMIN'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"User\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Wishlist",
+    "label": "Create table \"Wishlist\"",
+    "summary": "Creates table \"Wishlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Wishlist\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Wishlist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Wishlist\"",
+        "sql": "CREATE TABLE \"public\".\"Wishlist\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"propertyId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Wishlist\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Wishlist\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Amenity.Amenity_name_key",
+    "label": "Add unique constraint on \"Amenity\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Amenity_name_key",
+        "table": "Amenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Amenity_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Amenity_name_key",
+          "public",
+          "\"public\".\"Amenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Amenity_name_key\" on \"Amenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Amenity_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"Amenity\" ADD CONSTRAINT \"Amenity_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Amenity_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Amenity_name_key",
+          "public",
+          "\"public\".\"Amenity\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PropertyAmenity.PropertyAmenity_propertyId_amenityId_key",
+    "label": "Add unique constraint on \"PropertyAmenity\" (propertyId, amenityId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PropertyAmenity_propertyId_amenityId_key",
+        "table": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PropertyAmenity_propertyId_amenityId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyAmenity_propertyId_amenityId_key",
+          "public",
+          "\"public\".\"PropertyAmenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PropertyAmenity_propertyId_amenityId_key\" on \"PropertyAmenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PropertyAmenity_propertyId_amenityId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyAmenity\" ADD CONSTRAINT \"PropertyAmenity_propertyId_amenityId_key\" UNIQUE (\"propertyId\", \"amenityId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PropertyAmenity_propertyId_amenityId_key\" exists on (propertyId, amenityId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PropertyAmenity_propertyId_amenityId_key",
+          "public",
+          "\"public\".\"PropertyAmenity\"",
+          "u",
+          "[\"propertyId\",\"amenityId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PropertyImage.PropertyImage_propertyId_url_key",
+    "label": "Add unique constraint on \"PropertyImage\" (propertyId, url)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PropertyImage_propertyId_url_key",
+        "table": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PropertyImage_propertyId_url_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyImage_propertyId_url_key",
+          "public",
+          "\"public\".\"PropertyImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PropertyImage_propertyId_url_key\" on \"PropertyImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PropertyImage_propertyId_url_key\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyImage\" ADD CONSTRAINT \"PropertyImage_propertyId_url_key\" UNIQUE (\"propertyId\", \"url\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PropertyImage_propertyId_url_key\" exists on (propertyId, url)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PropertyImage_propertyId_url_key",
+          "public",
+          "\"public\".\"PropertyImage\"",
+          "u",
+          "[\"propertyId\",\"url\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_email_key",
+    "label": "Add unique constraint on \"User\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_email_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_email_key\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"User_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_mobile_key",
+    "label": "Add unique constraint on \"User\" (mobile)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_mobile_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_mobile_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_mobile_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_mobile_key\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_mobile_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_mobile_key\" UNIQUE (\"mobile\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"User_mobile_key\" exists on (mobile)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "User_mobile_key",
+          "public",
+          "\"public\".\"User\"",
+          "u",
+          "[\"mobile\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Wishlist.Wishlist_userId_propertyId_key",
+    "label": "Add unique constraint on \"Wishlist\" (userId, propertyId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Wishlist_userId_propertyId_key",
+        "table": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Wishlist_userId_propertyId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Wishlist_userId_propertyId_key",
+          "public",
+          "\"public\".\"Wishlist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Wishlist_userId_propertyId_key\" on \"Wishlist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Wishlist_userId_propertyId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Wishlist\" ADD CONSTRAINT \"Wishlist_userId_propertyId_key\" UNIQUE (\"userId\", \"propertyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Wishlist_userId_propertyId_key\" exists on (userId, propertyId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Wishlist_userId_propertyId_key",
+          "public",
+          "\"public\".\"Wishlist\"",
+          "u",
+          "[\"userId\",\"propertyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_propertyId_createdAt_idx_3aeff3c1",
+    "label": "Create index \"Enquiry_propertyId_createdAt_idx_3aeff3c1\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_propertyId_createdAt_idx_3aeff3c1",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_propertyId_createdAt_idx_3aeff3c1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_propertyId_createdAt_idx_3aeff3c1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_propertyId_createdAt_idx_3aeff3c1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_propertyId_createdAt_idx_3aeff3c1\"",
+        "sql": "CREATE INDEX \"Enquiry_propertyId_createdAt_idx_3aeff3c1\" ON \"public\".\"Enquiry\" (\"propertyId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_propertyId_createdAt_idx_3aeff3c1\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_propertyId_createdAt_idx_3aeff3c1\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"propertyId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_propertyId_idx_4bcae41c",
+    "label": "Create index \"Enquiry_propertyId_idx_4bcae41c\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_propertyId_idx_4bcae41c",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_propertyId_idx_4bcae41c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_propertyId_idx_4bcae41c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_propertyId_idx_4bcae41c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_propertyId_idx_4bcae41c\"",
+        "sql": "CREATE INDEX \"Enquiry_propertyId_idx_4bcae41c\" ON \"public\".\"Enquiry\" (\"propertyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_propertyId_idx_4bcae41c\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_propertyId_idx_4bcae41c\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"propertyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_statusUpdatedById_idx_eff0a39b",
+    "label": "Create index \"Enquiry_statusUpdatedById_idx_eff0a39b\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_statusUpdatedById_idx_eff0a39b",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_statusUpdatedById_idx_eff0a39b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_statusUpdatedById_idx_eff0a39b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_statusUpdatedById_idx_eff0a39b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_statusUpdatedById_idx_eff0a39b\"",
+        "sql": "CREATE INDEX \"Enquiry_statusUpdatedById_idx_eff0a39b\" ON \"public\".\"Enquiry\" (\"statusUpdatedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_statusUpdatedById_idx_eff0a39b\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_statusUpdatedById_idx_eff0a39b\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"statusUpdatedById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_status_createdAt_idx_58610442",
+    "label": "Create index \"Enquiry_status_createdAt_idx_58610442\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_status_createdAt_idx_58610442",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"Enquiry_status_createdAt_idx_58610442\" ON \"public\".\"Enquiry\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_status_createdAt_idx_58610442\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"status\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_userId_createdAt_idx_f726f04a",
+    "label": "Create index \"Enquiry_userId_createdAt_idx_f726f04a\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_userId_createdAt_idx_f726f04a",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_userId_createdAt_idx_f726f04a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_userId_createdAt_idx_f726f04a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_userId_createdAt_idx_f726f04a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_userId_createdAt_idx_f726f04a\"",
+        "sql": "CREATE INDEX \"Enquiry_userId_createdAt_idx_f726f04a\" ON \"public\".\"Enquiry\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_userId_createdAt_idx_f726f04a\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_userId_createdAt_idx_f726f04a\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_userId_idx_a489d58a",
+    "label": "Create index \"Enquiry_userId_idx_a489d58a\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_userId_idx_a489d58a",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Enquiry_userId_idx_a489d58a\" ON \"public\".\"Enquiry\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_userId_idx_a489d58a\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnquiryActivity.EnquiryActivity_enquiryId_createdAt_idx_46b42754",
+    "label": "Create index \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\" on \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnquiryActivity_enquiryId_createdAt_idx_46b42754",
+        "table": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_enquiryId_createdAt_idx_46b42754\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\"",
+        "sql": "CREATE INDEX \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\" ON \"public\".\"EnquiryActivity\" (\"enquiryId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnquiryActivity_enquiryId_createdAt_idx_46b42754\" exists on \"EnquiryActivity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_enquiryId_createdAt_idx_46b42754\"",
+          "i",
+          "I",
+          "\"public\".\"EnquiryActivity\"",
+          "btree",
+          "[\"enquiryId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnquiryActivity.EnquiryActivity_enquiryId_idx_a42a357a",
+    "label": "Create index \"EnquiryActivity_enquiryId_idx_a42a357a\" on \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnquiryActivity_enquiryId_idx_a42a357a",
+        "table": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnquiryActivity_enquiryId_idx_a42a357a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_enquiryId_idx_a42a357a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnquiryActivity_enquiryId_idx_a42a357a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnquiryActivity_enquiryId_idx_a42a357a\"",
+        "sql": "CREATE INDEX \"EnquiryActivity_enquiryId_idx_a42a357a\" ON \"public\".\"EnquiryActivity\" (\"enquiryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnquiryActivity_enquiryId_idx_a42a357a\" exists on \"EnquiryActivity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_enquiryId_idx_a42a357a\"",
+          "i",
+          "I",
+          "\"public\".\"EnquiryActivity\"",
+          "btree",
+          "[\"enquiryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.EnquiryActivity.EnquiryActivity_userId_idx_a489d58a",
+    "label": "Create index \"EnquiryActivity_userId_idx_a489d58a\" on \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "EnquiryActivity_userId_idx_a489d58a",
+        "table": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EnquiryActivity_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EnquiryActivity_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EnquiryActivity_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"EnquiryActivity_userId_idx_a489d58a\" ON \"public\".\"EnquiryActivity\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EnquiryActivity_userId_idx_a489d58a\" exists on \"EnquiryActivity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"EnquiryActivity_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"EnquiryActivity\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_availabilityStatus_idx_15130146",
+    "label": "Create index \"Property_availabilityStatus_idx_15130146\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_availabilityStatus_idx_15130146",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_availabilityStatus_idx_15130146\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_availabilityStatus_idx_15130146\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_availabilityStatus_idx_15130146\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_availabilityStatus_idx_15130146\"",
+        "sql": "CREATE INDEX \"Property_availabilityStatus_idx_15130146\" ON \"public\".\"Property\" (\"availabilityStatus\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_availabilityStatus_idx_15130146\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_availabilityStatus_idx_15130146\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"availabilityStatus\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_previousSubmissionId_idx_c95a7367",
+    "label": "Create index \"Property_previousSubmissionId_idx_c95a7367\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_previousSubmissionId_idx_c95a7367",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_previousSubmissionId_idx_c95a7367\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_previousSubmissionId_idx_c95a7367\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_previousSubmissionId_idx_c95a7367\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_previousSubmissionId_idx_c95a7367\"",
+        "sql": "CREATE INDEX \"Property_previousSubmissionId_idx_c95a7367\" ON \"public\".\"Property\" (\"previousSubmissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_previousSubmissionId_idx_c95a7367\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_previousSubmissionId_idx_c95a7367\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"previousSubmissionId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_purpose_propertyType_city_price_idx_c34d3f27",
+    "label": "Create index \"Property_purpose_propertyType_city_price_idx_c34d3f27\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_purpose_propertyType_city_price_idx_c34d3f27",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_purpose_propertyType_city_price_idx_c34d3f27\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_purpose_propertyType_city_price_idx_c34d3f27\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_purpose_propertyType_city_price_idx_c34d3f27\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_purpose_propertyType_city_price_idx_c34d3f27\"",
+        "sql": "CREATE INDEX \"Property_purpose_propertyType_city_price_idx_c34d3f27\" ON \"public\".\"Property\" (\"purpose\", \"propertyType\", \"city\", \"price\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_purpose_propertyType_city_price_idx_c34d3f27\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_purpose_propertyType_city_price_idx_c34d3f27\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"purpose\",\"propertyType\",\"city\",\"price\"]",
+          "[0,0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_reviewedById_idx_e2835478",
+    "label": "Create index \"Property_reviewedById_idx_e2835478\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_reviewedById_idx_e2835478",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_reviewedById_idx_e2835478\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_reviewedById_idx_e2835478\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_reviewedById_idx_e2835478\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_reviewedById_idx_e2835478\"",
+        "sql": "CREATE INDEX \"Property_reviewedById_idx_e2835478\" ON \"public\".\"Property\" (\"reviewedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_reviewedById_idx_e2835478\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_reviewedById_idx_e2835478\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"reviewedById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_status_createdAt_idx_58610442",
+    "label": "Create index \"Property_status_createdAt_idx_58610442\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_status_createdAt_idx_58610442",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"Property_status_createdAt_idx_58610442\" ON \"public\".\"Property\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_status_createdAt_idx_58610442\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"status\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Property.Property_userId_idx_a489d58a",
+    "label": "Create index \"Property_userId_idx_a489d58a\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Property_userId_idx_a489d58a",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Property_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Property_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Property_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Property_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Property_userId_idx_a489d58a\" ON \"public\".\"Property\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Property_userId_idx_a489d58a\" exists on \"Property\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Property_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Property\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PropertyAmenity.PropertyAmenity_amenityId_idx_28149e7b",
+    "label": "Create index \"PropertyAmenity_amenityId_idx_28149e7b\" on \"PropertyAmenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PropertyAmenity_amenityId_idx_28149e7b",
+        "table": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PropertyAmenity_amenityId_idx_28149e7b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity_amenityId_idx_28149e7b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PropertyAmenity_amenityId_idx_28149e7b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PropertyAmenity_amenityId_idx_28149e7b\"",
+        "sql": "CREATE INDEX \"PropertyAmenity_amenityId_idx_28149e7b\" ON \"public\".\"PropertyAmenity\" (\"amenityId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PropertyAmenity_amenityId_idx_28149e7b\" exists on \"PropertyAmenity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity_amenityId_idx_28149e7b\"",
+          "i",
+          "I",
+          "\"public\".\"PropertyAmenity\"",
+          "btree",
+          "[\"amenityId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PropertyAmenity.PropertyAmenity_propertyId_idx_4bcae41c",
+    "label": "Create index \"PropertyAmenity_propertyId_idx_4bcae41c\" on \"PropertyAmenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PropertyAmenity_propertyId_idx_4bcae41c",
+        "table": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PropertyAmenity_propertyId_idx_4bcae41c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity_propertyId_idx_4bcae41c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PropertyAmenity_propertyId_idx_4bcae41c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PropertyAmenity_propertyId_idx_4bcae41c\"",
+        "sql": "CREATE INDEX \"PropertyAmenity_propertyId_idx_4bcae41c\" ON \"public\".\"PropertyAmenity\" (\"propertyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PropertyAmenity_propertyId_idx_4bcae41c\" exists on \"PropertyAmenity\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyAmenity_propertyId_idx_4bcae41c\"",
+          "i",
+          "I",
+          "\"public\".\"PropertyAmenity\"",
+          "btree",
+          "[\"propertyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PropertyImage.PropertyImage_propertyId_idx_4bcae41c",
+    "label": "Create index \"PropertyImage_propertyId_idx_4bcae41c\" on \"PropertyImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PropertyImage_propertyId_idx_4bcae41c",
+        "table": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PropertyImage_propertyId_idx_4bcae41c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage_propertyId_idx_4bcae41c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PropertyImage_propertyId_idx_4bcae41c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PropertyImage_propertyId_idx_4bcae41c\"",
+        "sql": "CREATE INDEX \"PropertyImage_propertyId_idx_4bcae41c\" ON \"public\".\"PropertyImage\" (\"propertyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PropertyImage_propertyId_idx_4bcae41c\" exists on \"PropertyImage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PropertyImage_propertyId_idx_4bcae41c\"",
+          "i",
+          "I",
+          "\"public\".\"PropertyImage\"",
+          "btree",
+          "[\"propertyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Wishlist.Wishlist_propertyId_idx_4bcae41c",
+    "label": "Create index \"Wishlist_propertyId_idx_4bcae41c\" on \"Wishlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Wishlist_propertyId_idx_4bcae41c",
+        "table": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Wishlist_propertyId_idx_4bcae41c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist_propertyId_idx_4bcae41c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Wishlist_propertyId_idx_4bcae41c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Wishlist_propertyId_idx_4bcae41c\"",
+        "sql": "CREATE INDEX \"Wishlist_propertyId_idx_4bcae41c\" ON \"public\".\"Wishlist\" (\"propertyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Wishlist_propertyId_idx_4bcae41c\" exists on \"Wishlist\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist_propertyId_idx_4bcae41c\"",
+          "i",
+          "I",
+          "\"public\".\"Wishlist\"",
+          "btree",
+          "[\"propertyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Wishlist.Wishlist_userId_idx_a489d58a",
+    "label": "Create index \"Wishlist_userId_idx_a489d58a\" on \"Wishlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Wishlist_userId_idx_a489d58a",
+        "table": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Wishlist_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Wishlist_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Wishlist_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Wishlist_userId_idx_a489d58a\" ON \"public\".\"Wishlist\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Wishlist_userId_idx_a489d58a\" exists on \"Wishlist\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Wishlist_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Wishlist\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Enquiry.Enquiry_propertyId_fkey",
+    "label": "Add foreign key \"Enquiry_propertyId_fkey\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Enquiry_propertyId_fkey",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Enquiry_propertyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_propertyId_fkey",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Enquiry_propertyId_fkey\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Enquiry_propertyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\"\nADD CONSTRAINT \"Enquiry_propertyId_fkey\"\nFOREIGN KEY (\"propertyId\")\nREFERENCES \"public\".\"Property\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Enquiry_propertyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Enquiry_propertyId_fkey",
+          "public",
+          "\"public\".\"Enquiry\"",
+          "f",
+          "[\"propertyId\"]",
+          "\"public\".\"Property\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Enquiry.Enquiry_statusUpdatedById_fkey",
+    "label": "Add foreign key \"Enquiry_statusUpdatedById_fkey\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Enquiry_statusUpdatedById_fkey",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Enquiry_statusUpdatedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_statusUpdatedById_fkey",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Enquiry_statusUpdatedById_fkey\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Enquiry_statusUpdatedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\"\nADD CONSTRAINT \"Enquiry_statusUpdatedById_fkey\"\nFOREIGN KEY (\"statusUpdatedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Enquiry_statusUpdatedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Enquiry_statusUpdatedById_fkey",
+          "public",
+          "\"public\".\"Enquiry\"",
+          "f",
+          "[\"statusUpdatedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Enquiry.Enquiry_userId_fkey",
+    "label": "Add foreign key \"Enquiry_userId_fkey\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Enquiry_userId_fkey",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Enquiry_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_userId_fkey",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Enquiry_userId_fkey\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Enquiry_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\"\nADD CONSTRAINT \"Enquiry_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Enquiry_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Enquiry_userId_fkey",
+          "public",
+          "\"public\".\"Enquiry\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EnquiryActivity.EnquiryActivity_enquiryId_fkey",
+    "label": "Add foreign key \"EnquiryActivity_enquiryId_fkey\" on \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EnquiryActivity_enquiryId_fkey",
+        "table": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EnquiryActivity_enquiryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EnquiryActivity_enquiryId_fkey",
+          "public",
+          "\"public\".\"EnquiryActivity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EnquiryActivity_enquiryId_fkey\" on \"EnquiryActivity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EnquiryActivity_enquiryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EnquiryActivity\"\nADD CONSTRAINT \"EnquiryActivity_enquiryId_fkey\"\nFOREIGN KEY (\"enquiryId\")\nREFERENCES \"public\".\"Enquiry\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EnquiryActivity_enquiryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EnquiryActivity_enquiryId_fkey",
+          "public",
+          "\"public\".\"EnquiryActivity\"",
+          "f",
+          "[\"enquiryId\"]",
+          "\"public\".\"Enquiry\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.EnquiryActivity.EnquiryActivity_userId_fkey",
+    "label": "Add foreign key \"EnquiryActivity_userId_fkey\" on \"EnquiryActivity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EnquiryActivity_userId_fkey",
+        "table": "EnquiryActivity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"EnquiryActivity_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EnquiryActivity_userId_fkey",
+          "public",
+          "\"public\".\"EnquiryActivity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"EnquiryActivity_userId_fkey\" on \"EnquiryActivity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"EnquiryActivity_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EnquiryActivity\"\nADD CONSTRAINT \"EnquiryActivity_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"EnquiryActivity_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "EnquiryActivity_userId_fkey",
+          "public",
+          "\"public\".\"EnquiryActivity\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Property.Property_previousSubmissionId_fkey",
+    "label": "Add foreign key \"Property_previousSubmissionId_fkey\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Property_previousSubmissionId_fkey",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Property_previousSubmissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_previousSubmissionId_fkey",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Property_previousSubmissionId_fkey\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Property_previousSubmissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Property\"\nADD CONSTRAINT \"Property_previousSubmissionId_fkey\"\nFOREIGN KEY (\"previousSubmissionId\")\nREFERENCES \"public\".\"Property\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Property_previousSubmissionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Property_previousSubmissionId_fkey",
+          "public",
+          "\"public\".\"Property\"",
+          "f",
+          "[\"previousSubmissionId\"]",
+          "\"public\".\"Property\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Property.Property_reviewedById_fkey",
+    "label": "Add foreign key \"Property_reviewedById_fkey\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Property_reviewedById_fkey",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Property_reviewedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_reviewedById_fkey",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Property_reviewedById_fkey\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Property_reviewedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Property\"\nADD CONSTRAINT \"Property_reviewedById_fkey\"\nFOREIGN KEY (\"reviewedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Property_reviewedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Property_reviewedById_fkey",
+          "public",
+          "\"public\".\"Property\"",
+          "f",
+          "[\"reviewedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Property.Property_userId_fkey",
+    "label": "Add foreign key \"Property_userId_fkey\" on \"Property\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Property_userId_fkey",
+        "table": "Property"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Property_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Property_userId_fkey",
+          "public",
+          "\"public\".\"Property\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Property_userId_fkey\" on \"Property\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Property_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Property\"\nADD CONSTRAINT \"Property_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Property_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Property_userId_fkey",
+          "public",
+          "\"public\".\"Property\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PropertyAmenity.PropertyAmenity_amenityId_fkey",
+    "label": "Add foreign key \"PropertyAmenity_amenityId_fkey\" on \"PropertyAmenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PropertyAmenity_amenityId_fkey",
+        "table": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PropertyAmenity_amenityId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyAmenity_amenityId_fkey",
+          "public",
+          "\"public\".\"PropertyAmenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PropertyAmenity_amenityId_fkey\" on \"PropertyAmenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PropertyAmenity_amenityId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyAmenity\"\nADD CONSTRAINT \"PropertyAmenity_amenityId_fkey\"\nFOREIGN KEY (\"amenityId\")\nREFERENCES \"public\".\"Amenity\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PropertyAmenity_amenityId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PropertyAmenity_amenityId_fkey",
+          "public",
+          "\"public\".\"PropertyAmenity\"",
+          "f",
+          "[\"amenityId\"]",
+          "\"public\".\"Amenity\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PropertyAmenity.PropertyAmenity_propertyId_fkey",
+    "label": "Add foreign key \"PropertyAmenity_propertyId_fkey\" on \"PropertyAmenity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PropertyAmenity_propertyId_fkey",
+        "table": "PropertyAmenity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PropertyAmenity_propertyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyAmenity_propertyId_fkey",
+          "public",
+          "\"public\".\"PropertyAmenity\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PropertyAmenity_propertyId_fkey\" on \"PropertyAmenity\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PropertyAmenity_propertyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyAmenity\"\nADD CONSTRAINT \"PropertyAmenity_propertyId_fkey\"\nFOREIGN KEY (\"propertyId\")\nREFERENCES \"public\".\"Property\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PropertyAmenity_propertyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PropertyAmenity_propertyId_fkey",
+          "public",
+          "\"public\".\"PropertyAmenity\"",
+          "f",
+          "[\"propertyId\"]",
+          "\"public\".\"Property\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PropertyImage.PropertyImage_propertyId_fkey",
+    "label": "Add foreign key \"PropertyImage_propertyId_fkey\" on \"PropertyImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PropertyImage_propertyId_fkey",
+        "table": "PropertyImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PropertyImage_propertyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PropertyImage_propertyId_fkey",
+          "public",
+          "\"public\".\"PropertyImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PropertyImage_propertyId_fkey\" on \"PropertyImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PropertyImage_propertyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PropertyImage\"\nADD CONSTRAINT \"PropertyImage_propertyId_fkey\"\nFOREIGN KEY (\"propertyId\")\nREFERENCES \"public\".\"Property\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PropertyImage_propertyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PropertyImage_propertyId_fkey",
+          "public",
+          "\"public\".\"PropertyImage\"",
+          "f",
+          "[\"propertyId\"]",
+          "\"public\".\"Property\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Wishlist.Wishlist_propertyId_fkey",
+    "label": "Add foreign key \"Wishlist_propertyId_fkey\" on \"Wishlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Wishlist_propertyId_fkey",
+        "table": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Wishlist_propertyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Wishlist_propertyId_fkey",
+          "public",
+          "\"public\".\"Wishlist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Wishlist_propertyId_fkey\" on \"Wishlist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Wishlist_propertyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Wishlist\"\nADD CONSTRAINT \"Wishlist_propertyId_fkey\"\nFOREIGN KEY (\"propertyId\")\nREFERENCES \"public\".\"Property\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Wishlist_propertyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Wishlist_propertyId_fkey",
+          "public",
+          "\"public\".\"Wishlist\"",
+          "f",
+          "[\"propertyId\"]",
+          "\"public\".\"Property\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Wishlist.Wishlist_userId_fkey",
+    "label": "Add foreign key \"Wishlist_userId_fkey\" on \"Wishlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Wishlist_userId_fkey",
+        "table": "Wishlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Wishlist_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Wishlist_userId_fkey",
+          "public",
+          "\"public\".\"Wishlist\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Wishlist_userId_fkey\" on \"Wishlist\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Wishlist_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Wishlist\"\nADD CONSTRAINT \"Wishlist_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Wishlist_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Wishlist_userId_fkey",
+          "public",
+          "\"public\".\"Wishlist\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
